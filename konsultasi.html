@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konsultasi Dokter — Medicare</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:#f6f9ff;color:#0b2b52}
+.container{max-width:720px;margin:40px auto;padding:0 18px}
+input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin-top:6px}
+button{background:#0e81d6;color:#fff;padding:10px 14px;border:none;border-radius:10px;cursor:pointer;font-weight:700;margin-top:12px}
+#inboxList div{border:1px solid #ccc;border-radius:8px;padding:10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Konsultasi Dokter</h2>
+  <div>
+    <label>Nama</label>
+    <input id="k-nama" type="text">
+    <label style="margin-top:10px;display:block">Keluhan</label>
+    <textarea id="k-pesan" style="min-height:120px"></textarea>
+    <label style="margin-top:10px;display:block">Kontak</label>
+    <input id="k-kontak" type="text">
+    <button onclick="sendConsult()">Kirim ke Dokter</button>
+  </div>
+
+  <h3 style="margin-top:24px">Kotak Masuk Dokter</h3>
+  <div id="inboxList"></div>
+</div>
+
+<script>
+function sendConsult(){
+  const nama=document.getElementById('k-nama').value.trim();
+  const pesan=document.getElementById('k-pesan').value.trim();
+  const kontak=document.getElementById('k-kontak').value.trim();
+  if(!nama||!pesan||!kontak){alert('Semua kolom harus diisi!');return;}
+  const arr=JSON.parse(localStorage.getItem('em_msg')||'[]');
+  arr.unshift({nama,pesan,kontak,waktu:new Date().toLocaleString()});
+  localStorage.setItem('em_msg',JSON.stringify(arr));
+  renderInbox();
+  alert('Pesan berhasil dikirim!');
+}
+
+function renderInbox(){
+  const list=document.getElementById('inboxList');
+  const arr=JSON.parse(localStorage.getItem('em_msg')||'[]');
+  list.innerHTML=arr.length?arr.map(m=>`<div><b>${m.nama}</b><br><small>${m.waktu}</small><p>${m.pesan}</p><small>Kontak: ${m.kontak}</small></div>`).join(''):"<div style='color:gray'>Belum ada pesan.</div>";
+}
+
+document.addEventListener('DOMContentLoaded',renderInbox);
+</script>
+
+</body>
+</html>
